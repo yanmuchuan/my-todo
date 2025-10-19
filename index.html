@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📝 颜沐川的待办事项</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .main-content {
+            padding: 25px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .task-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .task-input:focus {
+            border-color: #3498db;
+        }
+        
+        .add-btn {
+            padding: 12px 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .add-btn:hover {
+            background: #219a52;
+        }
+        
+        .stats {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .task-list {
+            margin-bottom: 20px;
+        }
+        
+        .task {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s;
+        }
+        
+        .task:hover {
+            background: #f8f9fa;
+        }
+        
+        .task.completed {
+            background: #f8f9fa;
+        }
+        
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+        }
+        
+        .task.completed .task-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .toggle-btn {
+            background: #3498db;
+            color: white;
+        }
+        
+        .toggle-btn:hover {
+            background: #2980b9;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+        
+        .clear-btn {
+            width: 100%;
+            padding: 12px;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        .clear-btn:hover {
+            background: #7f8c8d;
+        }
+        
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-style: italic;
+        }
+        
+        .backup-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+            text-align: center;
+        }
+        
+        .backup-btn {
+            padding: 8px 16px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .export-btn {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .export-btn:hover {
+            background: #8e44ad;
+        }
+        
+        .import-btn {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .import-btn:hover {
+            background: #e67e22;
+        }
+        
+        .online-badge {
+            background: #27ae60;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .add-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 颜沐川的待办事项</h1>
+            <div class="subtitle">简洁高效的任务管理工具</div>
+            <div class="online-badge">🌍 永久在线版本</div>
+        </div>
+        
+        <div class="main-content">
+            <div class="input-group">
+                <input type="text" class="task-input" id="taskInput" placeholder="请输入新任务..." autocomplete="off">
+                <button class="add-btn" onclick="addTask()">添加任务</button>
+            </div>
+            
+            <div class="stats" id="stats">
+                总任务: <span id="totalCount">0</span> | 
+                已完成: <span id="completedCount">0</span> | 
+                待完成: <span id="pendingCount">0</span>
+            </div>
+            
+            <div class="task-list" id="taskList">
+                <div class="empty-state">🎉 还没有任务，添加第一个任务吧！</div>
+            </div>
+            
+            <button class="clear-btn" onclick="clearCompleted()">清空已完成任务</button>
+            
+            <div class="backup-section">
+                <button class="backup-btn export-btn" onclick="exportTasks()">📥 导出备份</button>
+                <button class="backup-btn import-btn" onclick="document.getElementById('importFile').click()">📤 导入备份</button>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importTasks(event)">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 任务管理功能
+        class TodoApp {
+            constructor() {
+                this.tasks = this.loadTasks();
+                this.init();
+            }
+            
+            // 从本地存储加载任务
+            loadTasks() {
+                try {
+                    return JSON.parse(localStorage.getItem('yanmuchuan_todo_tasks') || '[]');
+                } catch (e) {
+                    console.error('加载任务失败:', e);
+                    return [];
+                }
+            }
+            
+            // 保存任务到本地存储
+            saveTasks() {
+                try {
+                    localStorage.setItem('yanmuchuan_todo_tasks', JSON.stringify(this.tasks));
+                    this.render();
+                } catch (e) {
+                    console.error('保存任务失败:', e);
+                }
+            }
+            
+            // 初始化
+            init() {
+                this.render();
+                this.setupEventListeners();
+            }
+            
+            // 设置事件监听
+            setupEventListeners() {
+                // 回车键添加任务
+                document.getElementById('taskInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.addTask();
+                });
+                
+                // 自动保存
+                setInterval(() => {
+                    this.saveTasks();
+                }, 5000);
+            }
+            
+            // 添加任务
+            addTask() {
+                const input = document.getElementById('taskInput');
+                const text = input.value.trim();
+                
+                if (text) {
+                    const newTask = {
+                        id: Date.now(),
+                        text: text,
+                        completed: false,
+                        createdAt: new Date().toLocaleString('zh-CN'),
+                        completedAt: null
+                    };
+                    
+                    this.tasks.push(newTask);
+                    this.saveTasks();
+                    input.value = '';
+                    input.focus();
+                }
+            }
+            
+            // 切换任务状态
+            toggleTask(index) {
+                if (this.tasks[index]) {
+                    this.tasks[index].completed = !this.tasks[index].completed;
+                    this.tasks[index].completedAt = this.tasks[index].completed ? 
+                        new Date().toLocaleString('zh-CN') : null;
+                    this.saveTasks();
+                }
+            }
+            
+            // 删除任务
+            deleteTask(index) {
+                if (confirm('确定要删除这个任务吗？')) {
+                    this.tasks.splice(index, 1);
+                    this.saveTasks();
+                }
+            }
+            
+            // 清空已完成任务
+            clearCompleted() {
+                const completedCount = this.tasks.filter(task => task.completed).length;
+                
+                if (completedCount === 0) {
+                    alert('没有已完成的任务！');
+                    return;
+                }
+                
+                if (confirm(`确定要清空 ${completedCount} 个已完成任务吗？`)) {
+                    this.tasks = this.tasks.filter(task => !task.completed);
+                    this.saveTasks();
+                }
+            }
+            
+            // 导出任务
+            exportTasks() {
+                const dataStr = JSON.stringify(this.tasks, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+                
+                const link = document.createElement('a');
+                link.setAttribute('href', dataUri);
+                link.setAttribute('download', `颜沐川的待办事项备份_${new Date().toISOString().split('T')[0]}.json`);
+                link.click();
+            }
+            
+            // 导入任务
+            importTasks(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const importedTasks = JSON.parse(e.target.result);
+                        if (Array.isArray(importedTasks)) {
+                            if (confirm(`确定要导入 ${importedTasks.length} 个任务吗？这将覆盖现有任务。`)) {
+                                this.tasks = importedTasks;
+                                this.saveTasks();
+                                alert('任务导入成功！');
+                            }
+                        } else {
+                            alert('文件格式不正确！');
+                        }
+                    } catch (error) {
+                        alert('文件读取失败，请检查文件格式！');
+                    }
+                };
+                reader.readAsText(file);
+                
+                // 重置文件输入
+                event.target.value = '';
+            }
+            
+            // 渲染任务列表
+            render() {
+                const taskList = document.getElementById('taskList');
+                const totalCount = document.getElementById('totalCount');
+                const completedCount = document.getElementById('completedCount');
+                const pendingCount = document.getElementById('pendingCount');
+                
+                // 更新统计
+                const total = this.tasks.length;
+                const completed = this.tasks.filter(task => task.completed).length;
+                const pending = total - completed;
+                
+                totalCount.textContent = total;
+                completedCount.textContent = completed;
+                pendingCount.textContent = pending;
+                
+                // 渲染任务列表
+                if (this.tasks.length === 0) {
+                    taskList.innerHTML = '<div class="empty-state">🎉 还没有任务，添加第一个任务吧！</div>';
+                    return;
+                }
+                
+                let html = '';
+                this.tasks.forEach((task, index) => {
+                    html += `
+                        <div class="task ${task.completed ? 'completed' : ''}">
+                            <div class="task-text">
+                                ${task.completed ? '✅' : '⭕'} ${task.text}
+                                <div style="font-size: 12px; color: #999; margin-top: 5px;">
+                                    创建: ${task.createdAt}
+                                    ${task.completedAt ? ` | 完成: ${task.completedAt}` : ''}
+                                </div>
+                            </div>
+                            <div class="task-actions">
+                                <button class="action-btn toggle-btn" onclick="app.toggleTask(${index})">
+                                    ${task.completed ? '取消完成' : '标记完成'}
+                                </button>
+                                <button class="action-btn delete-btn" onclick="app.deleteTask(${index})">
+                                    删除
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                taskList.innerHTML = html;
+            }
+        }
+
+        // 初始化应用
+        const app = new TodoApp();
+        
+        // 全局函数（用于HTML onclick）
+        function addTask() { app.addTask(); }
+        function clearCompleted() { app.clearCompleted(); }
+        function exportTasks() { app.exportTasks(); }
+        function importTasks(event) { app.importTasks(event); }
+    </script>
+</body>
+</html>
